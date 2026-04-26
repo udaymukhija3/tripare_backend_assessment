@@ -1,10 +1,15 @@
 {
   "name": "tripare_backend_assessment",
   "version": "1.0.0",
-  "description": "",
+  "description": "Hotel offer aggregation service using Express, Temporal, Redis and Docker Compose",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev:api": "tsx watch src/index.ts",
+    "dev:worker": "tsx watch src/worker.ts",
+    "build": "tsc",
+    "start:api": "node dist/index.js",
+    "start:worker": "node dist/worker.js",
+    "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
