@@ -12,12 +12,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/health",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "health"
-          ]
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
         }
       },
       "response": []
@@ -29,17 +25,31 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/hotels?city={{city}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "hotels"],
           "query": [
             {
               "key": "city",
               "value": "{{city}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Aggregated Hotel Offers - No Results",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/hotels?city=chennai",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "hotels"],
+          "query": [
+            {
+              "key": "city",
+              "value": "chennai"
             }
           ]
         }
@@ -53,13 +63,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/hotels?city={{city}}&minPrice={{minPrice}}&maxPrice={{maxPrice}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "hotels"],
           "query": [
             {
               "key": "city",
@@ -85,13 +90,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/hotels?city={{city}}&supplierA=down",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "hotels"],
           "query": [
             {
               "key": "city",
@@ -113,13 +113,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/hotels?city={{city}}&supplierB=down",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "hotels"],
           "query": [
             {
               "key": "city",
@@ -141,13 +136,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/supplierA/hotels?city={{city}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "supplierA",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["supplierA", "hotels"],
           "query": [
             {
               "key": "city",
@@ -165,13 +155,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/supplierB/hotels?city={{city}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "supplierB",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["supplierB", "hotels"],
           "query": [
             {
               "key": "city",
@@ -189,13 +174,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/supplierA/hotels?city={{city}}&down=true",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "supplierA",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["supplierA", "hotels"],
           "query": [
             {
               "key": "city",
@@ -217,13 +197,8 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/supplierB/hotels?city={{city}}&down=true",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "supplierB",
-            "hotels"
-          ],
+          "host": ["{{baseUrl}}"],
+          "path": ["supplierB", "hotels"],
           "query": [
             {
               "key": "city",

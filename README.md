@@ -1,97 +1,88 @@
 # Hotel Offer Orchestrator
 
-Backend service that aggregates hotel offers from two supplier endpoints, selects the best offer per hotel, stores results in Redis, and exposes an API for city and price based searches. Temporal coordinates supplier fetch, aggregation, and Redis persistence steps.
+Backend service that aggregates hotel offers from two mock suppliers, selects the cheapest offer per hotel name, stores the deduplicated result in Redis, and supports price filtering through Redis. Temporal orchestrates the supplier fetch, aggregation, and Redis persistence flow.
 
 ## Tech Stack
 
 - Node.js, TypeScript, Express
 - Temporal workflow and worker
-- Redis for cached offer data and price filtering
-- Docker Compose for local infrastructure
+- Redis
+- Docker Compose
 
-## Run With Docker
+## Setup And Deployment
+
+Prerequisites:
+
+- Docker Desktop
+- Docker Compose
+
+Start the complete application stack:
 
 ```bash
 docker compose up -d --build
 ```
 
-The API runs on `http://localhost:3000`.
+This starts:
 
-Temporal UI runs on `http://localhost:18080`.
+- API: `http://localhost:3000`
+- Temporal UI: `http://localhost:18080`
+- Redis
+- Temporal server
+- Temporal worker
+- Postgres for Temporal
 
-To stop the stack:
+No `.env` file is required when running with Docker Compose.
+
+Stop the stack:
 
 ```bash
 docker compose down
 ```
 
-## Run Locally
-
-Start Redis and Temporal, then copy the example environment file:
-
-```bash
-cp .env.example .env
-npm install
-npm run build
-```
-
-Start the API and worker in separate terminals:
-
-```bash
-npm run dev:api
-```
-
-```bash
-npm run dev:worker
-```
-
-## API Endpoints
+## Verify The API
 
 Health check:
 
-```http
-GET /health
+```bash
+curl http://localhost:3000/health
 ```
 
-Aggregate hotel offers:
+Get deduplicated hotel offers:
 
-```http
-GET /api/hotels?city=delhi
+```bash
+curl "http://localhost:3000/api/hotels?city=delhi"
 ```
 
-Filter offers by price:
+Filter by price range:
 
-```http
-GET /api/hotels?city=delhi&minPrice=5000&maxPrice=7000
+```bash
+curl "http://localhost:3000/api/hotels?city=delhi&minPrice=5000&maxPrice=7000"
+```
+
+City with no results:
+
+```bash
+curl "http://localhost:3000/api/hotels?city=chennai"
 ```
 
 Simulate one supplier being unavailable:
 
-```http
-GET /api/hotels?city=delhi&supplierA=down
-GET /api/hotels?city=delhi&supplierB=down
+```bash
+curl "http://localhost:3000/api/hotels?city=delhi&supplierA=down"
+curl "http://localhost:3000/api/hotels?city=delhi&supplierB=down"
 ```
 
-Supplier mock endpoints:
+## API Endpoints
 
 ```http
+GET /health
+GET /api/hotels?city=delhi
+GET /api/hotels?city=delhi&minPrice=5000&maxPrice=7000
 GET /supplierA/hotels?city=delhi
 GET /supplierB/hotels?city=delhi
 ```
 
-Direct supplier failure simulation:
-
-```http
-GET /supplierA/hotels?city=delhi&down=true
-GET /supplierB/hotels?city=delhi&down=true
-```
-
-## Validation
-
-```bash
-npm run typecheck
-npm run build
-```
+## Postman Collection
 
 The Postman collection is available at:
 
@@ -99,14 +90,19 @@ The Postman collection is available at:
 postman/Hotel Offer Orchestrator.postman_collection.json
 ```
 
-Import it into Postman and use the default `baseUrl` variable of `http://localhost:3000`.
+Import it into Postman and use the default `baseUrl` value:
+
+```text
+http://localhost:3000
+```
 
 ## Aggregation Rules
 
-- Supplier requests are executed in parallel through a Temporal workflow.
-- If one supplier is unavailable, results from the available supplier are still returned.
-- If both suppliers are unavailable, the API returns an aggregation failure.
-- Duplicate hotel names are normalized with trim, lowercase, and whitespace collapsing.
-- For duplicate hotel names, the lower price wins.
-- If prices match, the higher commission percentage wins.
-- Aggregated results are sorted by price ascending.
+- Supplier A and Supplier B are fetched in parallel by a Temporal workflow.
+- Hotels are deduplicated by normalized hotel name.
+- For duplicate hotel names, the cheaper price is selected.
+- If prices are equal, the higher commission percentage is selected.
+- Hotels returned by only one supplier are included.
+- The final deduplicated list is saved in Redis.
+- Price filtering is performed using Redis.
+- Results are sorted by price ascending.

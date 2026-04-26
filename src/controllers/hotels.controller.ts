@@ -9,10 +9,17 @@ import { logger } from "../utils/logger";
 
 function parseOptionalPrice(value: unknown, fieldName: string): number | undefined {
   if (value === undefined) return undefined;
+
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`${fieldName} must be a non-negative number`);
+  }
+
   const parsed = Number(value);
+
   if (!Number.isFinite(parsed) || parsed < 0) {
     throw new Error(`${fieldName} must be a non-negative number`);
   }
+
   return parsed;
 }
 
@@ -30,8 +37,18 @@ export async function getHotels(req: Request, res: Response): Promise<void> {
     }
 
     const city = normalizeCity(cityRaw);
-    const minPrice = parseOptionalPrice(req.query.minPrice, "minPrice");
-    const maxPrice = parseOptionalPrice(req.query.maxPrice, "maxPrice");
+
+    let minPrice: number | undefined;
+    let maxPrice: number | undefined;
+
+    try {
+      minPrice = parseOptionalPrice(req.query.minPrice, "minPrice");
+      maxPrice = parseOptionalPrice(req.query.maxPrice, "maxPrice");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Invalid price filter";
+      res.status(400).json({ error: message });
+      return;
+    }
 
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
       res.status(400).json({ error: "minPrice cannot be greater than maxPrice" });
